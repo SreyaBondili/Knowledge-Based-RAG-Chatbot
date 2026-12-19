@@ -4,6 +4,7 @@ from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 
 from generator import clean_answer, load_llm, prompt
 from retriever import build_retrievers, hybrid_retrieve, load_and_chunk_pdfs
+from retriever.chunker import CHUNK_OVERLAP, CHUNK_SIZE, CHUNKING_STRATEGY
 
 # Loads variables from your .env file (e.g. GROQ_API_KEY) into the environment
 load_dotenv()
@@ -17,6 +18,8 @@ if "bm25" not in st.session_state:
     st.session_state.bm25 = None
 if "current_files" not in st.session_state:
     st.session_state.current_files = None
+if "chunking_config" not in st.session_state:
+    st.session_state.chunking_config = None
 
 st.set_page_config(
     page_title="Knowledge-Based RAG Chatbot",
@@ -47,18 +50,21 @@ def process_uploaded_files(files):
     return build_retrievers(chunks)
 
 
-# Trigger Processing When Files Are Uploaded
+# Trigger Processing When Files Are Uploaded or Chunking Config Changes
+current_chunking_config = (CHUNKING_STRATEGY, CHUNK_SIZE, CHUNK_OVERLAP)
 if uploaded_files:
     uploaded_names = tuple(file.name for file in uploaded_files)
     if (
         st.session_state.faiss is None
         or st.session_state.current_files != uploaded_names
+        or st.session_state.chunking_config != current_chunking_config
     ):
         with st.spinner("Processing PDFs..."):
             faiss, bm25 = process_uploaded_files(uploaded_files)
             st.session_state.faiss = faiss
             st.session_state.bm25 = bm25
             st.session_state.current_files = uploaded_names
+            st.session_state.chunking_config = current_chunking_config
             st.session_state.chat_history = []
         st.sidebar.success("Documents processed successfully!")
 
