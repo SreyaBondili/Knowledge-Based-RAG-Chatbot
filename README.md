@@ -77,13 +77,21 @@ An AI-powered Knowledge-Based Retrieval-Augmented Generation (RAG) Chatbot that 
 Knowledge-Based-RAG-Chatbot/
 │
 ├── assets/
-│   ├── chat_interface.png
-│   └── home_page.png
+│   └── chat_interface.png
+│
+├── generator/
+│   ├── __init__.py
+│   └── prompt.py
+│
+├── retriever/
+│   ├── __init__.py
+│   └── chunker.py
 │
 ├── app.py
+├── .env_example.txt
+├── .gitignore
 ├── requirements.txt
-├── README.md
-└── env_example.txt
+└── README.md
 ```
 
 
